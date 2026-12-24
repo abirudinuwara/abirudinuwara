@@ -4,6 +4,10 @@ Live site: https://abirudinuwara.github.io/abirudinuwara/
 
 Personal adaptation of David Heckhoff's portfolio. This repository contains the **pre-built static site** (production build output), served directly from the `main` branch root via GitHub Pages. Keep all original attribution and license notices.
 
+## Professional profile
+
+The standalone `profile.html` page presents technical focus, project status and proposed career milestones in a responsive dark theme. It uses `profile.css` and no JavaScript. `profile-link.js` adds a shortcut on the interactive homepage. Network labs are explicitly identified as planned/sample exercises. Add verified contact details, CV and certifications only when available.
+
 ## Deploy (GitHub Pages)
 
 1. Create a new repository named `abirudinuwara` on GitHub.
