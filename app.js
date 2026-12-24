@@ -8,13 +8,13 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const read = key => { try { return localStorage.getItem('ad-portfolio-' + key); } catch { return null; } };
   const save = (key, value) => { try { localStorage.setItem('ad-portfolio-' + key, value); } catch {} };
-  const themeColors = {aurora:'#101020',daylight:'#f7f4ee',matrix:'#071713',sunset:'#211422'};
+  const themeColors = {daylight:'#f7f4ee',matrix:'#071713'};
   const themes = $$('[data-theme-choice]'), types = $$('[data-type-choice]');
   const settings = $('#appearance');
   const motion = $('.motion-toggle');
   let activeCase = null, filter = 'all', packetFrame = 0, packetRun = 0;
   function theme(value) {
-    if (!Object.hasOwn(themeColors,value)) value = 'aurora';
+    if (!Object.hasOwn(themeColors,value)) value = 'matrix';
     root.dataset.theme = value;
     $('meta[name="theme-color"]').content = themeColors[value];
     themes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === value)));
@@ -34,7 +34,7 @@
     if (value && packetFrame) finishPacket();
   }
   function motionAllowed() { return !reduced.matches && root.dataset.motion !== 'paused'; }
-  theme(read('theme') || 'aurora'); typography(read('type') || 'modern');
+  theme(read('theme') || 'matrix'); typography(read('type') || 'modern');
   pause(read('paused') === 'true' || reduced.matches);
   themes.forEach(b => b.addEventListener('click',()=>theme(b.dataset.themeChoice)));
   types.forEach(b => b.addEventListener('click',()=>typography(b.dataset.typeChoice)));
@@ -57,7 +57,7 @@
   }
   filterButtons.forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;applyFilter();}));
   search.addEventListener('input',applyFilter);
-  $('.filters').hidden=false; $('.project-toolbar').hidden=false;
+  $('.filters').hidden=false; $('.project-toolbar').hidden=false; applyFilter();
   const nodes = {
     core:['Core router','Connects different networks and forwards packets using routing information.'],
     switch:['Network switch','Connects local devices and forwards Ethernet frames to the correct ports.'],
@@ -104,10 +104,11 @@
   form.hidden=false;
   document.querySelector('.terminal-shortcuts').hidden=false;
   const replies={
-    help:['Available commands: help, whoami, skills, projects, ping, clear.'],
-    whoami:['Abiru Dinuwara | Computer Science undergraduate | Aspiring Network Engineer'],
-    skills:['Networking: TCP/IP, Cisco, DHCP, DNS','Security: Wireshark, Linux, Kali Linux','Cloud: AWS | Automation: Python, Ansible (developing)'],
-    projects:['5 planned networking labs and 2 published case studies.','Explore the Projects section for details and evidence.'],
+    help:['Available commands: help, whoami, skills, projects, startup, ping, clear.'],
+    whoami:['Abiru Dinuwara | Computer Science undergraduate | Aspiring Network Engineer | Co-founder, Quadcore IT'],
+    skills:['Networking: TCP/IP, Cisco, VLANs, routing, DHCP, DNS','Security: Wireshark, Linux, Kali Linux, access controls','Cloud: AWS architecture | Automation: Python, Ansible, Git','Web & data: HTML, CSS, JavaScript, Figma, C/C++ fundamentals, Power BI'],
+    projects:['Market4U.lk (client website in progress)','PixelForge, Smart Time & Leave Management System, Network Analysis & Cybersecurity Labs (academic work)','CivicPulse and Readify (published case studies)'],
+    startup:['Quadcore IT | Co-founder, Aug 2026 – Present','Collaborative client web development, including Market4U.lk.'],
     ping:['Simulated test: core router → switch','Packet delivered in demo. No real network request was made.']
   };
   function line(value,className){const p=document.createElement('p');p.textContent=value;if(className)p.className=className;output.append(p);}
@@ -131,7 +132,7 @@
     const max=document.documentElement.scrollHeight-window.innerHeight;
     root.style.setProperty('--scroll',String(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0));
     topButton.hidden=window.scrollY<450;
-    const navLinks=$('nav a[href^="#"]');
+    const navLinks=$$('nav a[href^="#"]');
     let current='about';
     if(!home.hidden) navLinks.forEach(a=>{const target=document.getElementById(a.getAttribute('href').slice(1));if(target&&target.getBoundingClientRect().top<=125)current=target.id;});
     navLinks.forEach(a=>{if(!home.hidden&&a.getAttribute('href')==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
