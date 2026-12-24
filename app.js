@@ -98,33 +98,6 @@
     packetFrame=requestAnimationFrame(step);
   });
   reduced.addEventListener?.('change',()=>{if(reduced.matches)pause(true);});
-  const output=document.getElementById('terminal-output');
-  const form=document.getElementById('terminal-form');
-  const input=document.getElementById('terminal-input');
-  form.hidden=false;
-  document.querySelector('.terminal-shortcuts').hidden=false;
-  const replies={
-    help:['Available commands: help, whoami, skills, projects, startup, ping, clear.'],
-    whoami:['Abiru Dinuwara | Computer Science undergraduate | Aspiring Network Engineer | Co-founder, Quadcore IT'],
-    skills:['Networking: TCP/IP, Cisco, VLANs, routing, DHCP, DNS','Security: Wireshark, Linux, Kali Linux, access controls','Cloud: AWS architecture | Automation: Python, Ansible, Git','Web & data: HTML, CSS, JavaScript, Figma, C/C++ fundamentals, Power BI'],
-    projects:['Market4U.lk (client website in progress)','PixelForge, Smart Time & Leave Management System, Network Analysis & Cybersecurity Labs (academic work)','CivicPulse and Readify (published case studies)'],
-    startup:['Quadcore IT | Co-founder, Aug 2026 – Present','Collaborative client web development, including Market4U.lk.'],
-    ping:['Simulated test: core router → switch','Packet delivered in demo. No real network request was made.']
-  };
-  function line(value,className){const p=document.createElement('p');p.textContent=value;if(className)p.className=className;output.append(p);}
-  function command(value){
-    const key=value.trim().toLowerCase();
-    if(!key)return;
-    if(key==='clear'){output.replaceChildren();return;}
-    line('visitor@ad:~$ '+value,'command');
-    if(Object.prototype.hasOwnProperty.call(replies,key)){replies[key].forEach(value=>line(value));}
-    else{line('Unknown command. Type help for available options.');}
-    while(output.children.length>80)output.firstElementChild.remove();
-    output.scrollTop=output.scrollHeight;
-  }
-  form.addEventListener('submit',event=>{event.preventDefault();command(input.value);input.value='';});
-  document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>command(button.dataset.command)));
-
   const topButton=$('#back-top');
   let scrolling=false;
   function updateScroll(){
@@ -144,7 +117,7 @@
     const observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{if(entry.isIntersecting){if(motionAllowed())entry.target.classList.add('reveal-in');observer.unobserve(entry.target);}});
     },{threshold:.1});
-    $$('.section-head,.skill,.projects-grid > .project,.roadmap li').forEach(el=>observer.observe(el));
+    $$('.section-head,.skill,.projects-grid > .project').forEach(el=>observer.observe(el));
   }
   function route(){
     const hash=location.hash, prefix='#/project/', id=hash.startsWith(prefix)?hash.slice(prefix.length):'';
