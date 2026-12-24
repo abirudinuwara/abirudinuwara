@@ -8,7 +8,7 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const read = key => { try { return localStorage.getItem('ad-portfolio-' + key); } catch { return null; } };
   const save = (key, value) => { try { localStorage.setItem('ad-portfolio-' + key, value); } catch {} };
-  const themeColors = {aurora:'#101020',daylight:'#f7f4ee',matrix:'#071713'};
+  const themeColors = {aurora:'#101020',daylight:'#f7f4ee',matrix:'#071713',sunset:'#211422'};
   const themes = $$('[data-theme-choice]'), types = $$('[data-type-choice]');
   const settings = $('#appearance');
   const motion = $('.motion-toggle');
@@ -21,7 +21,7 @@
     save('theme',value);
   }
   function typography(value) {
-    if (!['modern','editorial'].includes(value)) value = 'modern';
+    if (!['modern','editorial','mono'].includes(value)) value = 'modern';
     root.dataset.type = value;
     types.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.typeChoice === value)));
     save('type',value);
@@ -73,6 +73,7 @@
     $('#node-title').textContent=nodes[name][0]; $('#node-description').textContent=nodes[name][1];
   }
   chooseNode('core'); nodeButtons.forEach(b=>b.addEventListener('click',()=>chooseNode(b.dataset.node)));
+  svgNodes.forEach(node=>node.addEventListener('click',()=>chooseNode(node.dataset.svgNode)));
   $('.network-controls').hidden=false;
   const packet=$('#demo-packet'), send=$('#send-packet'), demo=$('#demo-status');
   function finishPacket() {
@@ -97,6 +98,32 @@
     packetFrame=requestAnimationFrame(step);
   });
   reduced.addEventListener?.('change',()=>{if(reduced.matches)pause(true);});
+  const output=document.getElementById('terminal-output');
+  const form=document.getElementById('terminal-form');
+  const input=document.getElementById('terminal-input');
+  form.hidden=false;
+  document.querySelector('.terminal-shortcuts').hidden=false;
+  const replies={
+    help:['Available commands: help, whoami, skills, projects, ping, clear.'],
+    whoami:['Abiru Dinuwara | Computer Science undergraduate | Aspiring Network Engineer'],
+    skills:['Networking: TCP/IP, Cisco, DHCP, DNS','Security: Wireshark, Linux, Kali Linux','Cloud: AWS | Automation: Python, Ansible (developing)'],
+    projects:['5 planned networking labs and 2 published case studies.','Explore the Projects section for details and evidence.'],
+    ping:['Simulated test: core router → switch','Packet delivered in demo. No real network request was made.']
+  };
+  function line(value,className){const p=document.createElement('p');p.textContent=value;if(className)p.className=className;output.append(p);}
+  function command(value){
+    const key=value.trim().toLowerCase();
+    if(!key)return;
+    if(key==='clear'){output.replaceChildren();return;}
+    line('visitor@ad:~$ '+value,'command');
+    if(Object.prototype.hasOwnProperty.call(replies,key)){replies[key].forEach(value=>line(value));}
+    else{line('Unknown command. Type help for available options.');}
+    while(output.children.length>80)output.firstElementChild.remove();
+    output.scrollTop=output.scrollHeight;
+  }
+  form.addEventListener('submit',event=>{event.preventDefault();command(input.value);input.value='';});
+  document.querySelectorAll('[data-command]').forEach(button=>button.addEventListener('click',()=>command(button.dataset.command)));
+
   const topButton=$('#back-top');
   let scrolling=false;
   function updateScroll(){
@@ -104,6 +131,10 @@
     const max=document.documentElement.scrollHeight-window.innerHeight;
     root.style.setProperty('--scroll',String(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0));
     topButton.hidden=window.scrollY<450;
+    const navLinks=$('nav a[href^="#"]');
+    let current='about';
+    if(!home.hidden) navLinks.forEach(a=>{const target=document.getElementById(a.getAttribute('href').slice(1));if(target&&target.getBoundingClientRect().top<=125)current=target.id;});
+    navLinks.forEach(a=>{if(!home.hidden&&a.getAttribute('href')==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   }
   window.addEventListener('scroll',()=>{if(!scrolling){scrolling=true;requestAnimationFrame(updateScroll);}}, {passive:true});
   window.addEventListener('resize',updateScroll);

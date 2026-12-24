@@ -11,7 +11,7 @@ Serve this directory with any local static server, for example `python3 -m http.
 - `favicon.svg`: original AD monogram
 
 ## Appearance and interactions
-The Theme control offers Aurora, Daylight and Matrix palettes, Modern and Editorial heading fonts, and a pause-animation option. Preferences are stored locally in the visitor's browser. The network explorer is an illustrative simulation, not a real diagnostic tool. The interface respects reduced-motion preferences and includes keyboard-accessible controls.
+The Theme control offers Aurora, Daylight, Matrix and Sunset palettes, Modern, Editorial and Mono typography, and a pause-animation option. Preferences are stored locally in the visitor's browser. The network explorer and interactive terminal are illustrative simulations, not real diagnostic tools. The terminal supports help, whoami, skills, projects, ping and clear. The interface respects reduced-motion preferences and includes keyboard-accessible controls.
 
 ## Deployment
 GitHub Pages can deploy the root of the main branch without a build step. Existing project hash URLs use `#/project/<slug>`.
