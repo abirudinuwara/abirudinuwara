@@ -42,6 +42,37 @@
   settings.hidden = false;
   document.addEventListener('click',e=>{ if(settings.open && !settings.contains(e.target)) settings.open=false; });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape' && settings.open){settings.open=false;settings.querySelector('summary').focus();} });
+  // Touch navigation is progressively enhanced: without JS the links remain visible.
+  const menuToggle = $('#menu-toggle');
+  const navigation = $('#main-navigation');
+  const navWrap = $('.nav-wrap');
+  const mobileNav = window.matchMedia('(max-width: 900px)');
+  function setMenu(open) {
+    const expanded = Boolean(open && mobileNav.matches);
+    navWrap.dataset.menuOpen = String(expanded);
+    menuToggle.setAttribute('aria-expanded', String(expanded));
+    menuToggle.setAttribute('aria-label', expanded ? 'Close navigation' : 'Open navigation');
+    if (expanded) settings.open = false;
+  }
+  menuToggle.hidden = false;
+  root.dataset.menuReady = 'true';
+  setMenu(false);
+  menuToggle.addEventListener('click', () => setMenu(menuToggle.getAttribute('aria-expanded') !== 'true'));
+  navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+  settings.addEventListener('toggle', () => { if (settings.open) setMenu(false); });
+  document.addEventListener('click', event => {
+    if (navWrap.dataset.menuOpen === 'true' && !navigation.contains(event.target) && !menuToggle.contains(event.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && navWrap.dataset.menuOpen === 'true') {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+  const onViewportChange = () => setMenu(false);
+  if (mobileNav.addEventListener) mobileNav.addEventListener('change', onViewportChange);
+  else if (mobileNav.addListener) mobileNav.addListener(onViewportChange);
+  root.classList.add('motion-ready');
   const filterButtons = $$('.filters button'), search = $('#project-search');
   function applyFilter() {
     const query = search.value.trim().toLowerCase();
@@ -105,9 +136,13 @@
     const max=document.documentElement.scrollHeight-window.innerHeight;
     root.style.setProperty('--scroll',String(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0));
     topButton.hidden=window.scrollY<450;
-    const navLinks=$$('nav a[href^="#"]');
+    const navLinks=$$('#main-navigation a[href^="#"]');
     let current='about';
-    if(!home.hidden) navLinks.forEach(a=>{const target=document.getElementById(a.getAttribute('href').slice(1));if(target&&target.getBoundingClientRect().top<=125)current=target.id;});
+    if(!home.hidden) {
+      const threshold = Math.min(180, $('.header').getBoundingClientRect().height + 26);
+      navLinks.forEach(a=>{const target=document.getElementById(a.getAttribute('href').slice(1));if(target&&target.getBoundingClientRect().top<=threshold)current=target.id;});
+      if (max > 100 && window.scrollY >= max - 8) current = 'contact';
+    }
     navLinks.forEach(a=>{if(!home.hidden&&a.getAttribute('href')==='#'+current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
   }
   window.addEventListener('scroll',()=>{if(!scrolling){scrolling=true;requestAnimationFrame(updateScroll);}}, {passive:true});
@@ -117,17 +152,29 @@
     const observer=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{if(entry.isIntersecting){if(motionAllowed())entry.target.classList.add('reveal-in');observer.unobserve(entry.target);}});
     },{threshold:.1});
-    $$('.section-head,.skill,.projects-grid > .project').forEach(el=>observer.observe(el));
+    $$('.section-head,.skill,.projects-grid > .project,.startup-card,.contact').forEach((el,index)=>{
+      el.style.setProperty('--reveal-delay', String((index%3)*65)+'ms');
+      observer.observe(el);
+    });
+    // Pause continuous diagram animations while the visual is off-screen.
+    const networkVisual = $('#network-visual');
+    const visibility = new IntersectionObserver(entries => {
+      entries.forEach(entry => networkVisual.classList.toggle('network-in-view',entry.isIntersecting));
+    }, {threshold:0});
+    visibility.observe(networkVisual);
+    networkVisual.classList.add('visibility-managed');
   }
   function route(){
     const hash=location.hash, prefix='#/project/', id=hash.startsWith(prefix)?hash.slice(prefix.length):'';
     const selected=cases.find(item=>item.id==='case-'+id);
     const wasCase=activeCase!==null;
+    setMenu(false);
     activeCase=selected||null;home.hidden=Boolean(selected);
     cases.forEach(item=>{item.hidden=item!==selected;});
     if(selected){
       document.title=selected.querySelector('h1').textContent+' | Abiru Dinuwara';
       selected.tabIndex=-1;selected.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
+      if (motionAllowed()) { selected.classList.remove('case-enter'); void selected.offsetWidth; selected.classList.add('case-enter'); }
     }else{
       document.title='Abiru Dinuwara | Network Engineering Portfolio';
       if(hash==='#/'||hash===''||hash.startsWith(prefix))window.scrollTo({top:0,behavior:'instant'});
