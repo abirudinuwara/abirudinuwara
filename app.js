@@ -14,11 +14,11 @@
   const motion = $('.motion-toggle');
   let activeCase = null, filter = 'all', packetFrame = 0, packetRun = 0;
   function theme(value) {
-    if (!Object.hasOwn(themeColors,value)) value = 'matrix';
+    if (!Object.hasOwn(themeColors,value)) value = 'daylight';
     root.dataset.theme = value;
     $('meta[name="theme-color"]').content = themeColors[value];
     themes.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeChoice === value)));
-    save('theme',value);
+    save('theme-v2',value);
   }
   function typography(value) {
     if (!['modern','editorial','mono'].includes(value)) value = 'modern';
@@ -34,7 +34,7 @@
     if (value && packetFrame) finishPacket();
   }
   function motionAllowed() { return !reduced.matches && root.dataset.motion !== 'paused'; }
-  theme(read('theme') || 'matrix'); typography(read('type') || 'modern');
+  theme(read('theme-v2') || 'daylight'); typography(read('type') || 'modern');
   pause(read('paused') === 'true' || reduced.matches);
   themes.forEach(b => b.addEventListener('click',()=>theme(b.dataset.themeChoice)));
   types.forEach(b => b.addEventListener('click',()=>typography(b.dataset.typeChoice)));

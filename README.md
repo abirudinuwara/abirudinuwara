@@ -11,7 +11,7 @@ Serve this directory with any local static server, for example `python3 -m http.
 - `favicon.svg`: original AD monogram
 
 ## Appearance and interactions
-The Theme control offers Daylight and Matrix palettes (Matrix is the default), Modern, Editorial and Mono typography, and a pause-animation option. Preferences are stored locally in the visitor's browser. The homepage network explorer is an illustrative simulation, not a real diagnostic tool. The interface respects reduced-motion preferences and includes keyboard-accessible controls.
+The Theme control offers Daylight and Matrix palettes (Daylight is the default), Modern, Editorial and Mono typography, and a pause-animation option. Preferences are stored locally in the visitor's browser. The homepage network explorer is an illustrative simulation, not a real diagnostic tool. The interface respects reduced-motion preferences and includes keyboard-accessible controls.
 
 ## Deployment
 GitHub Pages can deploy the root of the main branch without a build step. Existing project hash URLs use `#/project/<slug>`.
